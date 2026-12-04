@@ -1,5 +1,5 @@
 import { useState } from 'react';
-import { Heart, Star, Phone, MapPin, Store, Wrench, Utensils, ChevronRight, Send } from 'lucide-react';
+import { Heart, Star, Phone, MapPin, Store, Wrench, Utensils, ChevronRight, Send, Trash2 } from 'lucide-react';
 import { construirWaUrl } from '../utils/contacto';
 
 const getCategoriaIcon = (cat) => {
@@ -32,7 +32,14 @@ const leerCalificacionGuardada = (id) => {
   }
 };
 
-export const BusinessCard = ({ negocio, alCalificar, alToggleFavorito, alVerDetalle }) => {
+export const BusinessCard = ({
+  negocio,
+  alCalificar,
+  alToggleFavorito,
+  alVerDetalle,
+  alEliminar,
+  esAdmin = false,
+}) => {
   const [hoverEstrella, setHoverEstrella] = useState(0);
   const [miCalificacion, setMiCalificacion] = useState(() => leerCalificacionGuardada(negocio.id));
   const [enviandoCalificacion, setEnviandoCalificacion] = useState(false);
@@ -179,6 +186,18 @@ export const BusinessCard = ({ negocio, alCalificar, alToggleFavorito, alVerDeta
           <Send className="w-3.5 h-3.5" />
           WhatsApp
         </a>
+
+        {esAdmin && (
+          <button
+            type="button"
+            onClick={() => alEliminar(negocio)}
+            title={`Eliminar ${negocio.nombre}`}
+            aria-label={`Eliminar ${negocio.nombre}`}
+            className="py-2.5 px-3 bg-rose-500/10 hover:bg-rose-500/20 border border-rose-500/30 text-rose-300 rounded-xl transition-colors flex items-center justify-center"
+          >
+            <Trash2 className="w-3.5 h-3.5" />
+          </button>
+        )}
       </div>
     </article>
   );

@@ -137,6 +137,28 @@ export default function App() {
     return true;
   };
 
+  const eliminarNegocio = async (negocio) => {
+    if (!esAdmin) {
+      mostrarNotificacion('Debes iniciar sesión como administrador para eliminar negocios.');
+      return;
+    }
+
+    const confirmado = window.confirm(
+      `¿Eliminar "${negocio.nombre}"? Esta acción no se puede deshacer.`
+    );
+    if (!confirmado) return;
+
+    try {
+      await api.eliminarNegocio(negocio.id);
+      setNegocios((prev) => prev.filter((item) => item.id !== negocio.id));
+      setFavoritos((prev) => prev.filter((id) => id !== negocio.id));
+      setNegocioDetalle((prev) => (prev?.id === negocio.id ? null : prev));
+      mostrarNotificacion(`Se eliminó "${negocio.nombre}" del directorio.`);
+    } catch (error) {
+      mostrarNotificacion(error.message || 'No se pudo eliminar el negocio.');
+    }
+  };
+
   const restablecerEnServidor = async () => {
     const datos = await api.restablecerNegocios();
     setNegocios(datos);
@@ -408,6 +430,8 @@ export default function App() {
                     alCalificar={manejarCalificacion}
                     alToggleFavorito={toggleFavorito}
                     alVerDetalle={setNegocioDetalle}
+                    alEliminar={eliminarNegocio}
+                    esAdmin={esAdmin}
                   />
                 ))}
               </div>
