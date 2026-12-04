@@ -9,6 +9,7 @@ services:
     name: directorio-local
     runtime: node
     plan: free
+    region: ohio
     buildCommand: npm run build:full
     startCommand: npm start
     healthCheckPath: /api/health
