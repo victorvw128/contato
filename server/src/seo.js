@@ -58,12 +58,12 @@ const descripcionNegocio = (negocio) => {
       : negocio.categoria === 'Tecnico'
         ? 'Servicio técnico'
         : 'Negocio';
-  const ubicacion = negocio.direccion ? ` en ${negocio.direccion}` : ' en tu localidad';
-  const base = negocio.descripcion?.trim()
-    ? `${negocio.descripcion.trim()} ${categoria}${ubicacion}.`
-    : `${negocio.nombre}: ${categoria}${ubicacion}.`;
+  const prefijo = 'Contato El Pocito: ';
+  const sufijo = ` ${categoria} en El Pocito, Guayubín, Montecristi.`;
+  const disponible = Math.max(40, 160 - prefijo.length - sufijo.length);
+  const base = negocio.descripcion?.trim() || `${negocio.nombre}.`;
 
-  return recortar(base, 160);
+  return `${prefijo}${recortar(base, disponible)}${sufijo}`;
 };
 
 const reemplazarMeta = (html, atributo, nombre, contenido) => {
@@ -88,7 +88,13 @@ const construirJsonLd = (negocio, url) => {
     address: {
       '@type': 'PostalAddress',
       streetAddress: negocio.direccion || '',
+      addressLocality: 'El Pocito',
+      addressRegion: 'Montecristi',
       addressCountry: 'DO',
+    },
+    areaServed: {
+      '@type': 'Place',
+      name: 'El Pocito, Guayubín, Montecristi, República Dominicana',
     },
   };
 
@@ -113,7 +119,7 @@ const construirJsonLd = (negocio, url) => {
       {
         '@type': 'ListItem',
         position: 1,
-        name: 'Inicio',
+        name: 'Contato El Pocito',
         item: `${urlBase()}/`,
       },
       {
@@ -143,7 +149,7 @@ export const renderizarIndex = (html, negocio) => {
     );
   }
 
-  const titulo = `${negocio.nombre} | Directorio Local`;
+  const titulo = `${negocio.nombre} | Contato El Pocito`;
   const descripcion = descripcionNegocio(negocio);
   const url = urlNegocio(negocio);
 

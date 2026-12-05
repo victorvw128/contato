@@ -1,6 +1,7 @@
-# Directorio Local Interactivo
+# Contato El Pocito
 
-Aplicación React + Vite para un directorio de negocios, con backend Express,
+Directorio de negocios y servicios de **El Pocito, Guayubín, Montecristi**
+(República Dominicana). Aplicación React + Vite con backend Express,
 autenticación JWT y base de datos **SQLite en local / PostgreSQL en producción**.
 
 ## Estructura
