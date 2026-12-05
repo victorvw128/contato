@@ -76,7 +76,7 @@ export const ModalAgregar = ({ isOpen, onClose, alAgregar }) => {
         telefono: form.telefono.trim(),
         direccion: form.direccion.trim() || 'Dirección no especificada',
         horario: form.horario.trim() || 'Horario no especificado',
-        descripcion: form.descripcion.trim() || 'Sin descripción disponible.',
+        descripcion: form.descripcion.trim(),
       });
 
       setForm(FORM_INICIAL);

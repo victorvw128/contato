@@ -51,6 +51,9 @@ const recortar = (texto, limite) => {
 
 const tipoNegocio = (categoria) => (categoria === 'Restaurante' ? 'Restaurant' : 'LocalBusiness');
 
+const descripcionVacia = (texto) =>
+  !texto || /^sin descripci[oó]n disponible\.?$/i.test(String(texto).trim());
+
 const descripcionNegocio = (negocio) => {
   const categoria =
     negocio.categoria === 'Restaurante'
@@ -58,12 +61,22 @@ const descripcionNegocio = (negocio) => {
       : negocio.categoria === 'Tecnico'
         ? 'Servicio técnico'
         : 'Negocio';
-  const prefijo = 'Contato El Pocito: ';
-  const sufijo = ` ${categoria} en El Pocito, Guayubín, Montecristi.`;
-  const disponible = Math.max(40, 160 - prefijo.length - sufijo.length);
-  const base = negocio.descripcion?.trim() || `${negocio.nombre}.`;
+  const partes = [];
 
-  return `${prefijo}${recortar(base, disponible)}${sufijo}`;
+  if (descripcionVacia(negocio.descripcion)) {
+    partes.push(`${negocio.nombre}: ${categoria} en El Pocito, Guayubín, Montecristi.`);
+    if (negocio.horario?.trim() && !/^horario no especificado\.?$/i.test(negocio.horario.trim())) {
+      partes.push(`Horario: ${negocio.horario.trim()}.`);
+    }
+    if (negocio.telefono?.trim()) {
+      partes.push(`Teléfono: ${negocio.telefono.trim()}.`);
+    }
+  } else {
+    partes.push(negocio.descripcion.trim());
+    partes.push(`${categoria} en El Pocito, Guayubín, Montecristi.`);
+  }
+
+  return recortar(`Contato El Pocito: ${partes.join(' ')}`, 160);
 };
 
 const reemplazarMeta = (html, atributo, nombre, contenido) => {

@@ -40,7 +40,7 @@ export const validarNegocio = (cuerpo = {}) => {
       telefono,
       direccion: direccion || 'Dirección no especificada',
       horario: horario || 'Horario no especificado',
-      descripcion: descripcion || 'Sin descripción disponible.',
+      descripcion: descripcion || '',
     },
   };
 };
