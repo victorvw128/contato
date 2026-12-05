@@ -3,12 +3,13 @@ import express from 'express';
 import cors from 'cors';
 import bcrypt from 'bcryptjs';
 import rateLimit from 'express-rate-limit';
-import { existsSync } from 'node:fs';
+import { existsSync, readFileSync } from 'node:fs';
 import { dirname, join, resolve } from 'node:path';
 import { fileURLToPath } from 'node:url';
 
 import { firmarToken, requiereAdmin } from './auth.js';
 import { validarNegocio } from './validation.js';
+import { generarSitemap, renderizarIndex } from './seo.js';
 import {
   actualizarNegocio,
   buscarAdmin,
@@ -200,10 +201,42 @@ app.use('/api', (_req, res) => {
 // ---------- Frontend compilado (producción) ----------
 const carpetaDist = resolve(__dirname, '../../dist');
 if (existsSync(carpetaDist)) {
+  const rutaIndice = join(carpetaDist, 'index.html');
+  // Se lee una sola vez: en producción el build no cambia sin reiniciar.
+  const htmlIndice = readFileSync(rutaIndice, 'utf8');
+  const enviarIndice = (res, negocio, estado = 200) =>
+    res.status(estado).type('html').send(renderizarIndex(htmlIndice, negocio));
+
+  // Sitemap dinámico: incluye la portada y una URL por cada negocio.
+  app.get(
+    '/sitemap.xml',
+    rutaAsync(async (_req, res) => {
+      const negocios = await listarNegocios();
+      res.type('application/xml').send(generarSitemap(negocios));
+    })
+  );
+
+  // Página pública de cada negocio con metadatos propios para Google.
+  app.get(
+    '/negocio/:id',
+    rutaAsync(async (req, res) => {
+      const negocio = await obtenerNegocio(req.params.id);
+      return enviarIndice(res, negocio, negocio ? 200 : 404);
+    })
+  );
+
+  app.get(
+    '/negocio/:id/:slug',
+    rutaAsync(async (req, res) => {
+      const negocio = await obtenerNegocio(req.params.id);
+      return enviarIndice(res, negocio, negocio ? 200 : 404);
+    })
+  );
+
   app.use(express.static(carpetaDist));
   app.get('*', (req, res, next) => {
     if (req.path.startsWith('/api')) return next();
-    return res.sendFile(join(carpetaDist, 'index.html'));
+    return enviarIndice(res, null);
   });
 }
 

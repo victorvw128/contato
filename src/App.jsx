@@ -15,7 +15,7 @@ import {
 } from 'lucide-react';
 
 import { api } from './api/api';
-import { normalizarTexto } from './utils/contacto';
+import { idDesdeRuta, normalizarTexto, rutaNegocio } from './utils/contacto';
 import { useAdminAuth } from './hooks/useAdminAuth';
 import { Toast } from './components/Toast';
 import { BusinessCard } from './components/BusinessCard';
@@ -24,6 +24,15 @@ import { ModalAgregar } from './components/ModalAgregar';
 import { ModalDetalle } from './components/ModalDetalle';
 
 const CLAVE_FAVORITOS = 'directorio:favoritos-v1';
+
+const TITULO_BASE = 'Directorio de negocio y servicio';
+const DESCRIPCION_BASE =
+  'Directorio local interactivo para encontrar técnicos, comercios y restaurantes con reseñas y contacto directo por WhatsApp.';
+
+const actualizarMetaDescripcion = (texto) => {
+  const meta = document.querySelector('meta[name="description"]');
+  if (meta) meta.setAttribute('content', texto);
+};
 
 const cargarFavoritos = () => {
   try {
@@ -79,6 +88,72 @@ export default function App() {
       // Sin localStorage los favoritos duran mientras la pestaña esté abierta.
     }
   }, [favoritos]);
+
+  // Cada negocio tiene una URL pública (/negocio/:id/:slug) que también
+  // funciona al recargar o al compartir el enlace.
+  const abrirDetalle = useCallback((negocio) => {
+    if (!negocio) return;
+    setNegocioDetalle(negocio);
+
+    const ruta = rutaNegocio(negocio);
+    if (window.location.pathname !== ruta) {
+      window.history.pushState({ negocio: negocio.id }, '', ruta);
+    }
+  }, []);
+
+  const cerrarDetalle = useCallback(() => {
+    setNegocioDetalle(null);
+
+    if (window.location.pathname.startsWith('/negocio/')) {
+      window.history.pushState({}, '', '/');
+    }
+  }, []);
+
+  // Mantiene el detalle abierto sincronizado con la URL (carga directa,
+  // botones atrás/adelante del navegador y datos actualizados).
+  useEffect(() => {
+    const sincronizar = () => {
+      const id = idDesdeRuta(window.location.pathname);
+
+      if (!id) {
+        setNegocioDetalle(null);
+        return;
+      }
+
+      const encontrado = negocios.find((item) => item.id === id);
+      if (encontrado) setNegocioDetalle(encontrado);
+      else if (!cargandoNegocios) setNegocioDetalle(null);
+    };
+
+    sincronizar();
+    window.addEventListener('popstate', sincronizar);
+    return () => window.removeEventListener('popstate', sincronizar);
+  }, [negocios, cargandoNegocios]);
+
+  // Actualiza título y descripción al navegar sin recargar.
+  useEffect(() => {
+    if (negocioDetalle) {
+      const categoria =
+        negocioDetalle.categoria === 'Restaurante'
+          ? 'Restaurante'
+          : negocioDetalle.categoria === 'Tecnico'
+            ? 'Servicio técnico'
+            : 'Negocio';
+      const ubicacion = negocioDetalle.direccion
+        ? ` en ${negocioDetalle.direccion}`
+        : ' en tu localidad';
+      const descripcion = negocioDetalle.descripcion?.trim()
+        ? `${negocioDetalle.descripcion.trim()} ${categoria}${ubicacion}.`
+        : `${negocioDetalle.nombre}: ${categoria}${ubicacion}.`;
+
+      document.title = `${negocioDetalle.nombre} | Directorio Local`;
+      actualizarMetaDescripcion(descripcion.slice(0, 160));
+      return;
+    }
+
+    document.title = TITULO_BASE;
+    actualizarMetaDescripcion(DESCRIPCION_BASE);
+  }, [negocioDetalle]);
 
   const mostrarNotificacion = useCallback((msg) => {
     setNotificacion(msg);
@@ -153,6 +228,9 @@ export default function App() {
       setNegocios((prev) => prev.filter((item) => item.id !== negocio.id));
       setFavoritos((prev) => prev.filter((id) => id !== negocio.id));
       setNegocioDetalle((prev) => (prev?.id === negocio.id ? null : prev));
+      if (window.location.pathname.startsWith('/negocio/')) {
+        window.history.pushState({}, '', '/');
+      }
       mostrarNotificacion(`Se eliminó "${negocio.nombre}" del directorio.`);
     } catch (error) {
       mostrarNotificacion(error.message || 'No se pudo eliminar el negocio.');
@@ -429,7 +507,7 @@ export default function App() {
                     negocio={item}
                     alCalificar={manejarCalificacion}
                     alToggleFavorito={toggleFavorito}
-                    alVerDetalle={setNegocioDetalle}
+                    alVerDetalle={abrirDetalle}
                     alEliminar={eliminarNegocio}
                     esAdmin={esAdmin}
                   />
@@ -487,7 +565,7 @@ export default function App() {
 
       <ModalDetalle
         negocio={negocioDetalle}
-        onClose={() => setNegocioDetalle(null)}
+        onClose={cerrarDetalle}
         esAdmin={esAdmin}
         alEliminar={eliminarNegocio}
       />
