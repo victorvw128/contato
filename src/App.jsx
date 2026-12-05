@@ -485,7 +485,12 @@ export default function App() {
         />
       )}
 
-      <ModalDetalle negocio={negocioDetalle} onClose={() => setNegocioDetalle(null)} />
+      <ModalDetalle
+        negocio={negocioDetalle}
+        onClose={() => setNegocioDetalle(null)}
+        esAdmin={esAdmin}
+        alEliminar={eliminarNegocio}
+      />
     </div>
   );
 }

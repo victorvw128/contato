@@ -1,8 +1,8 @@
 import { useEffect } from 'react';
-import { X, Phone, MapPin, Clock, Star, Send } from 'lucide-react';
+import { X, Phone, MapPin, Clock, Star, Send, Trash2 } from 'lucide-react';
 import { construirWaUrl } from '../utils/contacto';
 
-export const ModalDetalle = ({ negocio, onClose }) => {
+export const ModalDetalle = ({ negocio, onClose, esAdmin = false, alEliminar }) => {
   // El hook debe ejecutarse siempre, antes del retorno condicional.
   useEffect(() => {
     if (!negocio) return;
@@ -107,6 +107,17 @@ export const ModalDetalle = ({ negocio, onClose }) => {
             WhatsApp
           </a>
         </div>
+
+        {esAdmin && (
+          <button
+            type="button"
+            onClick={() => alEliminar?.(negocio)}
+            className="mt-3 w-full py-2.5 px-4 bg-rose-500/10 hover:bg-rose-500/20 border border-rose-500/30 text-rose-300 rounded-xl text-sm font-semibold transition-colors flex items-center justify-center gap-2"
+          >
+            <Trash2 className="w-4 h-4" />
+            Eliminar negocio
+          </button>
+        )}
       </div>
     </div>
   );
