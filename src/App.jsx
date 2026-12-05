@@ -25,9 +25,9 @@ import { ModalDetalle } from './components/ModalDetalle';
 
 const CLAVE_FAVORITOS = 'directorio:favoritos-v1';
 
-const TITULO_BASE = 'Contato El Pocito | Directorio de negocios y servicios';
+const TITULO_BASE = 'Contacto El Pocito | Directorio de negocios y servicios';
 const DESCRIPCION_BASE =
-  'Contato El Pocito es el directorio de negocios y servicios de El Pocito, Guayubín, Montecristi. Encuentra técnicos, comercios y restaurantes con reseñas y contacto por WhatsApp.';
+  'Contacto El Pocito es el directorio de negocios y servicios de El Pocito, Guayubín, Montecristi. Encuentra técnicos, comercios y restaurantes con reseñas y contacto por WhatsApp.';
 
 const actualizarMetaDescripcion = (texto) => {
   const meta = document.querySelector('meta[name="description"]');
@@ -135,8 +135,8 @@ export default function App() {
     if (negocioDetalle) {
       const base = negocioDetalle.descripcion?.trim() || `${negocioDetalle.nombre}.`;
 
-      document.title = `${negocioDetalle.nombre} | Contato El Pocito`;
-      actualizarMetaDescripcion(`Contato El Pocito: ${base}`.slice(0, 160));
+      document.title = `${negocioDetalle.nombre} | Contacto El Pocito`;
+      actualizarMetaDescripcion(`Contacto El Pocito: ${base}`.slice(0, 160));
       return;
     }
 
@@ -334,7 +334,7 @@ export default function App() {
             El Pocito · Guayubín · Montecristi
           </div>
           <h1 className="text-4xl sm:text-5xl font-extrabold tracking-tight text-white mb-3 bg-gradient-to-r from-white via-slate-200 to-indigo-200 bg-clip-text text-transparent">
-            Contato El Pocito
+            Contacto El Pocito
           </h1>
           <p className="text-slate-400 text-sm sm:text-base max-w-2xl mx-auto">
             Directorio de negocios y servicios de El Pocito, Guayubín, Montecristi. Encuentra técnicos,
@@ -395,7 +395,7 @@ export default function App() {
             <input
               type="search"
               aria-label="Buscar negocios"
-              placeholder="Buscar en Contato El Pocito..."
+              placeholder="Buscar en Contacto El Pocito..."
               value={busqueda}
               onChange={(e) => setBusqueda(e.target.value)}
               className="w-full bg-black/30 border border-white/10 rounded-2xl pl-12 pr-10 py-3.5 text-sm text-white placeholder-slate-400 focus:outline-none focus:border-indigo-500 transition-all"
@@ -523,7 +523,7 @@ export default function App() {
         )}
 
         <footer className="mt-16 pt-8 border-t border-white/10 text-center text-xs text-slate-500">
-          <p>© {new Date().getFullYear()} Contato El Pocito · Guayubín, Montecristi</p>
+          <p>© {new Date().getFullYear()} Contacto El Pocito · Guayubín, Montecristi</p>
           <button
             type="button"
             onClick={restablecerDirectorio}

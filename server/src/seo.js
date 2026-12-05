@@ -62,7 +62,7 @@ const descripcionNegocio = (negocio) => {
         ? 'Servicio técnico'
         : 'Negocio';
   const limite = 160;
-  const prefijo = 'Contato El Pocito: ';
+  const prefijo = 'Contacto El Pocito: ';
   const ubicacion = `${categoria} en El Pocito, Guayubín, Montecristi.`;
 
   if (!descripcionVacia(negocio.descripcion)) {
@@ -146,7 +146,7 @@ const construirJsonLd = (negocio, url) => {
       {
         '@type': 'ListItem',
         position: 1,
-        name: 'Contato El Pocito',
+        name: 'Contacto El Pocito',
         item: `${urlBase()}/`,
       },
       {
@@ -176,7 +176,7 @@ export const renderizarIndex = (html, negocio) => {
     );
   }
 
-  const titulo = `${negocio.nombre} | Contato El Pocito`;
+  const titulo = `${negocio.nombre} | Contacto El Pocito`;
   const descripcion = descripcionNegocio(negocio);
   const url = urlNegocio(negocio);
 

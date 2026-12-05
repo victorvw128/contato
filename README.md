@@ -1,4 +1,4 @@
-# Contato El Pocito
+# Contacto El Pocito
 
 Directorio de negocios y servicios de **El Pocito, Guayubín, Montecristi**
 (República Dominicana). Aplicación React + Vite con backend Express,

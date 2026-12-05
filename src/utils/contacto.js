@@ -8,7 +8,7 @@ const soloDigitos = (telefono = '') => telefono.replace(/\D/g, '');
 export const construirWaUrl = (telefono, nombre) => {
   const digitos = soloDigitos(telefono);
   const conCodigo = digitos.length >= 11 ? digitos : `1${digitos}`;
-  const texto = `Hola ${nombre}, vi su contacto en el Directorio Local y quisiera consultar un servicio.`;
+  const texto = `Hola ${nombre}, lo vi en Contacto El Pocito y quisiera consultar un servicio.`;
 
   return `https://wa.me/${conCodigo}?text=${encodeURIComponent(texto)}`;
 };

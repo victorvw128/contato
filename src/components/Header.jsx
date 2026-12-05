@@ -1,6 +1,6 @@
 const Header = ({ filtro, setFiltro }) => (
   <div className="header-section">
-    <h1 style={{ fontSize: '2.5em', margin: '0 0 10px 0', color: '#ffffff' }}>Directorio Local</h1>
+    <h1 style={{ fontSize: '2.5em', margin: '0 0 10px 0', color: '#ffffff' }}>Contacto El Pocito</h1>
     <p style={{ fontSize: '1.1em', opacity: 0.8, marginBottom: '25px' }}>
       Encuentra servicios técnicos, comercios y restaurantes cerca de ti
     </p>

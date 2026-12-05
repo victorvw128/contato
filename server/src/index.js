@@ -248,7 +248,7 @@ app.use((error, _req, res, _next) => {
 });
 
 const servidor = app.listen(PUERTO, () => {
-  console.log(`\n✅ API del Directorio Local en http://localhost:${PUERTO}`);
+  console.log(`\n✅ API de Contacto El Pocito en http://localhost:${PUERTO}`);
   console.log(`   Base de datos: ${rutaDb}`);
   console.log(`   Admin: ${(process.env.ADMIN_USER || 'admin').toLowerCase()}\n`);
 });
