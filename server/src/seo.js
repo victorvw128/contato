@@ -61,22 +61,36 @@ const descripcionNegocio = (negocio) => {
       : negocio.categoria === 'Tecnico'
         ? 'Servicio técnico'
         : 'Negocio';
-  const partes = [];
+  const limite = 160;
+  const prefijo = 'Contato El Pocito: ';
+  const ubicacion = `${categoria} en El Pocito, Guayubín, Montecristi.`;
 
-  if (descripcionVacia(negocio.descripcion)) {
-    partes.push(`${negocio.nombre}: ${categoria} en El Pocito, Guayubín, Montecristi.`);
-    if (negocio.horario?.trim() && !/^horario no especificado\.?$/i.test(negocio.horario.trim())) {
-      partes.push(`Horario: ${negocio.horario.trim()}.`);
-    }
-    if (negocio.telefono?.trim()) {
-      partes.push(`Teléfono: ${negocio.telefono.trim()}.`);
-    }
-  } else {
-    partes.push(negocio.descripcion.trim());
-    partes.push(`${categoria} en El Pocito, Guayubín, Montecristi.`);
+  if (!descripcionVacia(negocio.descripcion)) {
+    const disponible = Math.max(40, limite - prefijo.length - ubicacion.length - 1);
+    return recortar(
+      `${prefijo}${recortar(negocio.descripcion.trim(), disponible)} ${ubicacion}`,
+      limite
+    );
   }
 
-  return recortar(`Contato El Pocito: ${partes.join(' ')}`, 160);
+  const partes = [`${negocio.nombre}: ${ubicacion}`];
+  const extras = [];
+
+  if (negocio.horario?.trim() && !/^horario no especificado\.?$/i.test(negocio.horario.trim())) {
+    extras.push(`Horario: ${negocio.horario.trim()}.`);
+  }
+  if (negocio.telefono?.trim()) {
+    extras.push(`Tel: ${negocio.telefono.trim()}.`);
+  }
+
+  // Solo se agregan datos extra si caben completos, para no cortar etiquetas.
+  for (const extra of extras) {
+    if (`${prefijo}${partes.join(' ')} ${extra}`.length <= limite) {
+      partes.push(extra);
+    }
+  }
+
+  return recortar(`${prefijo}${partes.join(' ')}`, limite);
 };
 
 const reemplazarMeta = (html, atributo, nombre, contenido) => {
